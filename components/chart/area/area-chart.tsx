@@ -128,7 +128,7 @@ const ChartComponent = ({
     const first = data[0];
 
     // Single series: number[] → one series
-    if (typeof first === 'number') {
+    if (first == null || typeof first === 'number') {
       normalizedData = [{ name: 'Series 1', data: (data as number[]).map((value, index) => [String(index), value]) as [string, number][] }];
     } else if (Array.isArray(first) && first.length ===2 ) {
       normalizedData = [{ name: 'Series 1', data: (data as [string | number, number][])}];
@@ -138,7 +138,7 @@ const ChartComponent = ({
       .map((item, index) => {
         const first = item.data[0];
         // Single series: number[] → one series
-        if (typeof first === 'number') {
+        if (!Array.isArray(first)) {
           item.data = (item.data as number[]).map((value, index) => [String(index), value]) as [string, number][];
         } 
         return {
@@ -196,11 +196,14 @@ const ChartComponent = ({
     [minX, maxX, intervalX]
   );
 
-  const xAxisData = useMemo((): (string | number)[] => {
+  const xAxisData = useMemo((): string[] => {
     const dataPoints = normalizedSeries
-      .map(s => s.data.map(item => item[0] as number))
+      .map(s => s.data.map(item => item[0]))
       .flat();
-    return getAxis(dataPoints).map(String);
+    if (dataPoints.some(x => Number.isNaN(Number(x)))) {
+      return [...new Set(dataPoints.map(String))];
+    }
+    return getAxis(dataPoints.map(Number)).map(String);
   }, [normalizedSeries]);
 
   axisTooltipContextRef.current = { displaySeries, categoryAxisData: xAxisData };
