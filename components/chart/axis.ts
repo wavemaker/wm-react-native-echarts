@@ -13,7 +13,8 @@ export const getAxisByMinMax = (min = 0, max = 100, interval?: number) => {
 export const getAxis = (data: number[]) => {
     const min = Math.min(...data);
     const max = Math.max(...data);
-    return getAxisByMinMax(min, max);
+    // Points are drawn only at x values on the axis, so include every value in the data
+    return [...new Set([...getAxisByMinMax(min, max), ...data])].sort((a, b) => a - b);
 }
 
 function axisMinMaxIntervalFromFields(params: {
